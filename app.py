@@ -1,201 +1,420 @@
-import time
-from datetime import datetime
-import numpy as np
-import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
-st.set_page_config(page_title="The 153 Celestial Clock", layout="wide")
+st.set_page_config(page_title="153 Biblical Pattern Engine", layout="wide")
 
 st.markdown(
-    "<style>.stApp{background:#070d19;color:#f4e7c3}h1,h2,h3{color:#e6c27a!important;font-family:Georgia,serif}"
-    ".card{background:#0d172a;border:1px solid #8a6d3b;border-radius:10px;padding:12px;text-align:center;margin-bottom:8px}"
-    ".lbl{font-size:.8rem;color:#b8a378;text-transform:uppercase}.val{font-size:1.3rem;font-weight:bold;color:#f7d98c}</style>",
+    "<style>.stApp{background:#060b14;color:#f4e7c3}"
+    "h1{color:#e6c27a!important;font-family:Georgia,serif;margin-bottom:0}"
+    ".block-container{padding-top:0.7rem;padding-bottom:0.7rem}</style>",
     unsafe_allow_html=True,
 )
 
-for k, v in [("m_node", 153), ("s_node", 1.0), ("s_run", True)]:
-    if k not in st.session_state:
-        st.session_state[k] = v
+st.title("153 // THREE-STROKE BIBLICAL PATTERN ENGINE")
+st.caption("GRAB & CRANK ANY GEAR TO DRIVE THE 3x14 PISTONS, MARY VALVE (GEN 41), 153 NET & CUBIC GOVERNOR")
 
+HTML_ENGINE = """
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0; padding: 0; background: #060b14; color: #f4e7c3;
+    font-family: Georgia, serif; display: flex; flex-direction: column; align-items: center;
+  }
+  .bar {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    width: 100%; max-width: 780px; margin: 6px 0 8px 0;
+  }
+  button {
+    background: #101c33; color: #f7d98c; border: 1px solid #8a6d3b;
+    border-radius: 7px; padding: 7px 11px; font-family: Georgia, serif;
+    font-size: 12px; cursor: pointer; touch-action: manipulation;
+  }
+  button.active { background: #8a6d3b; color: #060b14; font-weight: bold; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 8px; width: 100%; max-width: 780px; margin-bottom: 8px;
+  }
+  .box {
+    background: #0c1526; border: 1px solid #6e5730; border-radius: 8px;
+    padding: 8px 10px; text-align: center;
+  }
+  .k { font-size: 10px; color: #b8a378; text-transform: uppercase; letter-spacing: 1px; }
+  .v { font-size: 14px; color: #ffd97d; font-weight: bold; margin-top: 3px; }
+  .sub { font-size: 11px; color: #9eb0cf; margin-top: 2px; }
+  canvas {
+    width: 100%; max-width: 720px; height: auto; aspect-ratio: 920 / 1060;
+    touch-action: none; cursor: grab; display: block;
+  }
+  canvas:active { cursor: grabbing; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <button id="bDrag" class="active" onclick="setMode('drag')">Manual Crank</button>
+    <button id="bDrive" onclick="setMode('drive')">Run Engine</button>
+    <button onclick="jumpGen(14)">Stroke 1: David (14)</button>
+    <button onclick="jumpGen(28)">Stroke 2: Exile (28)</button>
+    <button onclick="jumpGen(41)">Valve: Mary (41)</button>
+    <button onclick="jumpGen(42)">42 -> 153 Lock</button>
+  </div>
 
-def tri(n):
-    return n * (n + 1) // 2
+  <div class="grid">
+    <div class="box">
+      <div class="k">Intake Drive (Matt 1:17)</div>
+      <div class="v" id="outGen">41. MARY (14th Bridge)</div>
+      <div class="sub" id="outCycle">Stroke 3 of 3 | Step 14 of 14</div>
+    </div>
+    <div class="box">
+      <div class="k">Transmission (John 21:11)</div>
+      <div class="v" id="outNet">149 / 153 Nodes Woven</div>
+      <div class="sub" id="outRow">Row 17 (T17 = 153)</div>
+    </div>
+    <div class="box">
+      <div class="k">Cubic Governor Output</div>
+      <div class="v" id="outCube">42 -> 72 -> 351 -> 153</div>
+      <div class="sub" id="outScript">ex hes egennethe (Fem. Sg.)</div>
+    </div>
+  </div>
 
+  <canvas id="engine" width="920" height="1060"></canvas>
 
-def node_pos(nf):
-    nc = max(1.0, min(153.0, nf))
-    hr = next((h for h in range(1, 18) if nc <= tri(h)), 17)
-    p, c = tri(hr - 1), tri(hr)
-    return hr, (hr - 1) + (nc - p) / max(1, c - p)
+<script>
+const canvas = document.getElementById('engine');
+const ctx = canvas.getContext('2d');
+const W = 920, H = 1060, CX = 460, CY = 440;
 
+const NAMES_42 = [
+  "1. Abraham", "2. Isaac", "3. Jacob", "4. Judah", "5. Perez", "6. Hezron", "7. Ram",
+  "8. Amminadab", "9. Nahshon", "10. Salmon", "11. Boaz", "12. Obed", "13. Jesse", "14. DAVID (14)",
+  "15. Solomon", "16. Rehoboam", "17. Abijah", "18. Asa", "19. Jehoshaphat", "20. Joram", "21. Uzziah",
+  "22. Jotham", "23. Ahaz", "24. Hezekiah", "25. Manasseh", "26. Amon", "27. Josiah", "28. EXILE / JECONIAH",
+  "29. Shealtiel", "30. Zerubbabel", "31. Abiud", "32. Eliakim", "33. Azor", "34. Zadok", "35. Achim",
+  "36. Eliud", "37. Eleazar", "38. Matthan", "39. Jacob", "40. Joseph (egennesen stops)",
+  "41. MARY (14th Bridge)", "42. JESUS CHRIST (Fullness)"
+];
 
-def cube_chain(n):
-    out, seen = [n], {n}
-    while True:
-        n = sum(int(d) ** 3 for d in str(n))
-        out.append(n)
-        if n in seen:
-            return out
-        seen.add(n)
+let mode = 'drag';
+let progress = 40.2 / 42.0;
+let dragging = false;
+let lastAng = null;
 
+function tri(n) { return (n * (n + 1)) / 2; }
 
-st.title("THE 153 CELESTIAL CLOCK")
-st.caption("17 HOURS OF THE UNBROKEN NET | JOHN 21:11 | MATTHEW 1:17 (3 x 14 = 42)")
+function cubeChain(n) {
+  let arr = [n], seen = new Set([n]);
+  while (true) {
+    let s = 0;
+    for (let ch of String(n)) s += Math.pow(parseInt(ch, 10), 3);
+    arr.push(s);
+    if (seen.has(s)) break;
+    seen.add(s); n = s;
+  }
+  return arr.join(' -> ');
+}
 
-mode = st.radio("Mode:", ["Manual Control", "Live Real-Time", "Fast-Forward Sim"], horizontal=True)
+function setMode(m) {
+  mode = m;
+  document.getElementById('bDrag').className = m === 'drag' ? 'active' : '';
+  document.getElementById('bDrive').className = m === 'drive' ? 'active' : '';
+}
 
-if mode == "Manual Control":
-    b1, b2, b3, b4 = st.columns(4)
-    if b1.button("Prev (-1)", use_container_width=True):
-        st.session_state.m_node = 153 if st.session_state.m_node <= 1 else st.session_state.m_node - 1
-    if b2.button("Next (+1)", use_container_width=True):
-        st.session_state.m_node = 1 if st.session_state.m_node >= 153 else st.session_state.m_node + 1
-    if b3.button("Mary (Gen 41)", use_container_width=True):
-        st.session_state.m_node = 149
-    if b4.button("153 Crown", use_container_width=True):
-        st.session_state.m_node = 153
-    st.session_state.m_node = st.slider("Move Hands (Node 1 to 153):", 1, 153, st.session_state.m_node)
-    lit = st.session_state.m_node
-    hr, h_pos = node_pos(float(lit))
-    m_pos = ((lit % 9) / 9.0) * 17.0
-    s_pos = ((lit % 17) / 17.0) * 17.0
-    gen42 = max(1, min(42, int(np.ceil(lit / 153.0 * 42))))
-elif mode == "Live Real-Time":
-    c1, c2 = st.columns([1, 2])
-    live_on = c1.toggle("Run Live Sweep", value=True)
-    now = datetime.now()
-    c2.info(f"Live Time: {now.strftime('%I:%M:%S %p')}")
-    df = (now.hour * 3600 + now.minute * 60 + now.second + now.microsecond / 1e6) / 86400.0
-    h_pos = df * 17.0
-    m_pos = ((now.minute * 60 + now.second) / 3600.0) * 17.0
-    s_pos = ((now.second + now.microsecond / 1e6) / 60.0) * 17.0
-    hr = min(17, int(np.floor(h_pos)) + 1)
-    lit = max(1, min(153, int(np.ceil(df * 153))))
-    gen42 = max(1, min(42, int(np.ceil(df * 42))))
-else:
-    c1, c2, c3 = st.columns(3)
-    if c1.button("Play / Pause", use_container_width=True):
-        st.session_state.s_run = not st.session_state.s_run
-    spd = c2.select_slider("Speed:", [0.5, 1.0, 2.0, 4.0, 8.0], value=1.5)
-    if c3.button("Restart (1)", use_container_width=True):
-        st.session_state.s_node = 1.0
-    cs = st.session_state.s_node
-    lit = int(np.floor(cs))
-    hr, h_pos = node_pos(cs)
-    m_pos = ((cs % 9.0) / 9.0) * 17.0
-    s_pos = (cs % 1.0) * 17.0
-    gen42 = max(1, min(42, int(np.ceil(cs / 153.0 * 42))))
+function jumpGen(g) {
+  setMode('drag');
+  progress = (g - 0.15) / 42.0;
+}
 
-o1, o2, o3, o4 = st.columns(4)
-show_net = o1.checkbox("153 Net", True)
-show_vp = o2.checkbox("Vesica Piscis", True)
-show_42 = o3.checkbox("42 Lunar Ring", True)
-hi_mary = o4.checkbox("Mary (14th)", True)
+function pointerAng(e) {
+  const r = canvas.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  const scaleY = H / r.height;
+  const scaleX = W / r.width;
+  const px = (cx - r.left) * scaleX;
+  const py = (cy - r.top) * scaleY;
+  return Math.atan2(py - CY, px - CX);
+}
 
+canvas.addEventListener('mousedown', e => { setMode('drag'); dragging = true; lastAng = pointerAng(e); });
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const a = pointerAng(e);
+  let d = a - lastAng;
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  lastAng = a;
+  progress = (progress + d / (Math.PI * 2)) % 1.0;
+  if (progress <= 0) progress += 1.0;
+});
+window.addEventListener('mouseup', () => { dragging = false; });
 
-def draw_clock():
-    fig = go.Figure()
-    th = np.linspace(0, 2 * np.pi, 300)
-    for r, col, w in [(1.06, "#8a6d3b", 2), (1.0, "#e6c27a", 3), (0.76, "#c9a45c", 2)]:
-        fig.add_trace(go.Scatter(x=r * np.cos(th), y=r * np.sin(th), mode="lines", line=dict(color=col, width=w), hoverinfo="skip", showlegend=False))
+canvas.addEventListener('touchstart', e => { setMode('drag'); dragging = true; lastAng = pointerAng(e); }, { passive: false });
+window.addEventListener('touchmove', e => {
+  if (!dragging) return;
+  e.preventDefault();
+  const a = pointerAng(e);
+  let d = a - lastAng;
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  lastAng = a;
+  progress = (progress + d / (Math.PI * 2)) % 1.0;
+  if (progress <= 0) progress += 1.0;
+}, { passive: false });
+window.addEventListener('touchend', () => { dragging = false; });
 
-    for i in range(153):
-        a = np.pi / 2 - 2 * np.pi * i / 153
-        ro = 1.055 if i % 9 == 0 else 1.03
-        col = "#ffe494" if i + 1 <= lit else "#4a3c24"
-        fig.add_trace(go.Scatter(x=[np.cos(a), ro * np.cos(a)], y=[np.sin(a), ro * np.sin(a)], mode="lines", line=dict(color=col, width=1.2), hoverinfo="skip", showlegend=False))
+function drawGear(gx, gy, radius, teeth, toothDepth, rotAng, strokeCol, fillCol) {
+  ctx.beginPath();
+  const step = (Math.PI * 2) / teeth;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = rotAng + i * step;
+    const a1 = a0 + step * 0.25;
+    const a2 = a0 + step * 0.50;
+    const a3 = a0 + step * 0.75;
+    const rIn = radius - toothDepth;
+    const rOut = radius + toothDepth;
+    if (i === 0) ctx.moveTo(gx + rIn * Math.cos(a0), gy + rIn * Math.sin(a0));
+    else ctx.lineTo(gx + rIn * Math.cos(a0), gy + rIn * Math.sin(a0));
+    ctx.lineTo(gx + rOut * Math.cos(a1), gy + rOut * Math.sin(a1));
+    ctx.lineTo(gx + rOut * Math.cos(a2), gy + rOut * Math.sin(a2));
+    ctx.lineTo(gx + rIn * Math.cos(a3), gy + rIn * Math.sin(a3));
+  }
+  ctx.closePath();
+  if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(); }
+  ctx.strokeStyle = strokeCol; ctx.lineWidth = 2; ctx.stroke();
+}
 
-    if show_42:
-        gx, gy, gc, gs, gt = [], [], [], [], []
-        for g in range(1, 43):
-            a = np.pi / 2 - 2 * np.pi * (g % 42) / 42
-            gx.append(0.66 * np.cos(a))
-            gy.append(0.66 * np.sin(a))
-            if hi_mary and g == 41:
-                gc.append("#ffdf73")
-                gs.append(13)
-                gt.append("Gen 41/42: MARY - 14th Bridge (ex hes)")
-            elif g in (14, 28, 42):
-                gc.append("#7dd3fc")
-                gs.append(10)
-                gt.append(f"Gen {g}/42 Pivot")
-            else:
-                gc.append("#d9b873" if g <= gen42 else "#364563")
-                gs.append(7 if g <= gen42 else 5)
-                gt.append(f"Gen {g}/42 (Cycle {(g-1)//14+1}, Step {(g-1)%14+1}/14)")
-        fig.add_trace(go.Scatter(x=gx, y=gy, mode="markers", marker=dict(color=gc, size=gs), text=gt, hoverinfo="text", showlegend=False))
+function drawPistonBank(bankX, title, strokeIdx, activeStroke, localPhase, isMaryValve) {
+  const topY = 860, botY = 1015, travel = 65;
+  const strokeNorm = activeStroke > strokeIdx ? 1.0 : (activeStroke < strokeIdx ? 0.0 : localPhase);
+  const pistonY = botY - 22 - strokeNorm * travel;
 
-    if show_vp:
-        for cx in (-0.18, 0.18):
-            fig.add_trace(go.Scatter(x=cx + 0.36 * np.cos(th), y=0.36 * np.sin(th), mode="lines", line=dict(color="rgba(247,217,140,0.5)", width=1.6), hoverinfo="skip", showlegend=False))
+  // Cylinder housing
+  ctx.fillStyle = '#0b1424';
+  ctx.strokeStyle = activeStroke === strokeIdx ? '#ffd97d' : '#4d3e24';
+  ctx.lineWidth = activeStroke === strokeIdx ? 2.5 : 1.5;
+  ctx.beginPath();
+  ctx.roundRect(bankX - 42, topY, 84, botY - topY, 8);
+  ctx.fill(); ctx.stroke();
 
-    if show_net:
-        ay, by = 0.56, -0.44
-        ht = ay - by
-        hb = ht / np.sqrt(3)
-        rows, ax, ay_l, nc, ns, nt = [], [], [], [], [], []
-        cnt = 1
-        for r in range(17):
-            f = r / 16.0
-            y = ay - f * ht
-            pts = []
-            for c in range(r + 1):
-                x = 0.0 if r == 0 else -f * hb + 2 * f * hb * (c / r)
-                pts.append((x, y))
-                ax.append(x)
-                ay_l.append(y)
-                nc.append("#7dd3fc" if cnt == lit else ("#fff2b2" if cnt < lit else "#2a3852"))
-                ns.append(10 if cnt == lit else (6 if cnt < lit else 4))
-                nt.append(f"Node {cnt}/153 (Row {r+1}, T_{r+1}={tri(r+1)})")
-                cnt += 1
-            rows.append(pts)
-        ex, ey = [], []
-        for r in range(16):
-            for c in range(r + 1):
-                p0, pl, pr = rows[r][c], rows[r + 1][c], rows[r + 1][c + 1]
-                ex.extend([p0[0], pl[0], None, p0[0], pr[0], None, pl[0], pr[0], None])
-                ey.extend([p0[1], pl[1], None, p0[1], pr[1], None, pl[1], pr[1], None])
-        fig.add_trace(go.Scatter(x=ex, y=ey, mode="lines", line=dict(color="rgba(230,194,122,0.28)", width=1), hoverinfo="skip", showlegend=False))
-        fig.add_trace(go.Scatter(x=ax, y=ay_l, mode="markers", marker=dict(color=nc, size=ns), text=nt, hoverinfo="text", showlegend=False))
+  // Compression chamber glow
+  const fillH = strokeNorm * travel;
+  ctx.fillStyle = isMaryValve ? 'rgba(255, 223, 115, 0.32)' : 'rgba(125, 211, 252, 0.22)';
+  ctx.fillRect(bankX - 38, botY - 18 - fillH, 76, fillH);
 
-    for h in range(1, 18):
-        si = 0 if h == 17 else h
-        a = np.pi / 2 - 2 * np.pi * si / 17
-        ad = a + np.pi / 17
-        fig.add_trace(go.Scatter(x=[0.76 * np.cos(ad), np.cos(ad)], y=[0.76 * np.sin(ad), np.sin(ad)], mode="lines", line=dict(color="#6e5730", width=1), hoverinfo="skip", showlegend=False))
-        if h in (17, hr):
-            fig.add_trace(go.Scatter(x=[0.88 * np.cos(a)], y=[0.88 * np.sin(a)], mode="markers", marker=dict(size=40, color="#1b2944", line=dict(color="#ffd97d" if h == 17 else "#7dd3fc", width=2)), hoverinfo="skip", showlegend=False))
-        fig.add_annotation(x=0.88 * np.cos(a), y=0.88 * np.sin(a) + 0.02, text=f"<b>{h}</b>", showarrow=False, font=dict(size=15, color="#fff3b8"))
-        fig.add_annotation(x=0.88 * np.cos(a), y=0.88 * np.sin(a) - 0.03, text=f"T<sub>{h}</sub>={tri(h)}", showarrow=False, font=dict(size=9, color="#ffd97d"))
+  // Connecting Rod up toward main flywheel
+  ctx.beginPath();
+  ctx.moveTo(bankX, pistonY);
+  ctx.lineTo(CX + (strokeIdx - 2) * 55, CY + 295);
+  ctx.strokeStyle = activeStroke === strokeIdx ? '#f7d98c' : '#4a5c7a';
+  ctx.lineWidth = 4;
+  ctx.stroke();
 
-    for pos, ln, wd, col in [(h_pos, 0.48, 4.5, "#f7d98c"), (m_pos, 0.68, 2.5, "#ffe9a8"), (s_pos, 0.73, 1.3, "#7dd3fc")]:
-        a = np.pi / 2 - 2 * np.pi * (pos % 17.0) / 17.0
-        fig.add_trace(go.Scatter(x=[-0.08 * np.cos(a), ln * np.cos(a)], y=[-0.08 * np.sin(a), ln * np.sin(a)], mode="lines", line=dict(color=col, width=wd), hoverinfo="skip", showlegend=False))
+  // Piston Head
+  ctx.fillStyle = isMaryValve ? '#ffdf73' : (activeStroke === strokeIdx ? '#7dd3fc' : '#8a6d3b');
+  ctx.fillRect(bankX - 36, pistonY - 10, 72, 16);
 
-    fig.add_trace(go.Scatter(x=[0], y=[0], mode="markers", marker=dict(size=13, color="#f7d98c", line=dict(color="#070d19", width=2)), hoverinfo="skip", showlegend=False))
-    fig.update_layout(paper_bgcolor="#070d19", plot_bgcolor="#070d19", height=700, margin=dict(l=5, r=5, t=5, b=5), xaxis=dict(range=[-1.15, 1.15], visible=False, scaleanchor="y", scaleratio=1), yaxis=dict(range=[-1.15, 1.15], visible=False))
-    return fig
+  // Labels
+  ctx.fillStyle = '#f4e7c3';
+  ctx.font = 'bold 11px Georgia';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, bankX, topY - 10);
+  const stepCount = activeStroke > strokeIdx ? 14 : (activeStroke < strokeIdx ? 0 : Math.ceil(localPhase * 14));
+  ctx.fillStyle = isMaryValve ? '#ffdf73' : '#9eb0cf';
+  ctx.font = '11px Georgia';
+  ctx.fillText(isMaryValve ? '13 + MARY = 14' : `${stepCount} / 14 Steps`, bankX, botY + 18);
+}
 
+function render() {
+  if (mode === 'drive') {
+    progress += 0.0014;
+    if (progress > 1.0) progress -= 1.0;
+  }
 
-left, right = st.columns([1.6, 1.0])
-with left:
-    st.plotly_chart(draw_clock(), use_container_width=True, config={"displayModeBar": False})
+  const genIdx = Math.max(1, Math.min(42, Math.ceil(progress * 42)));
+  const nodesLit = Math.max(1, Math.min(153, Math.round(progress * 153)));
+  let activeRow = 17;
+  for (let r = 1; r <= 17; r++) {
+    if (nodesLit <= tri(r)) { activeRow = r; break; }
+  }
+  const cyc = Math.floor((genIdx - 1) / 14) + 1;
+  const stp = ((genIdx - 1) % 14) + 1;
+  const localPhase = ((progress * 42) % 14) / 14.0 || (stp === 14 ? 1.0 : 0.0);
 
-with right:
-    st.markdown(f"<div class='card'><div class='lbl'>Dial Position</div><div class='val'>Node {lit}/153 | Hour {hr} (T<sub>{hr}</sub>={tri(hr)})</div></div>", unsafe_allow_html=True)
-    st.markdown(f"<div class='card'><div class='lbl'>Matthew 1:17 Orbit</div><div class='val'>Gen {gen42}/42 | Cycle {(gen42-1)//14+1}, Step {(gen42-1)%14+1}/14</div></div>", unsafe_allow_html=True)
-    st.subheader("1. 17th Triangular Net (1:17 -> 153)")
-    st.write(f"Illuminating **{lit} of 153** nodes inside Hour {hr} (`1 + 2 + ... + {hr} = {tri(hr)}`).")
-    st.subheader("2. Mary as 14th Bridge (Matt 1:17)")
-    st.write("Cycle III lists 13 men and shifts *egennesen* ('begat') to feminine singular *ex hes egennethe* ('of whom was born'), placing **Mary at Gen 41 (Step 14 of Cycle III)**.")
-    st.subheader("3. Cubic Attractor (42 -> 153)")
-    num = st.number_input("Test multiple of 3:", 3, 9999, 42, 3)
-    st.code(" -> ".join(str(x) for x in cube_chain(int(num))))
+  document.getElementById('outGen').innerText = NAMES_42[genIdx - 1];
+  document.getElementById('outCycle').innerText = `Stroke ${cyc} of 3 | Step ${stp} of 14`;
+  document.getElementById('outNet').innerText = `${nodesLit} / 153 Nodes Woven`;
+  document.getElementById('outRow').innerText = `Row ${activeRow} of 17 (T${activeRow} = ${tri(activeRow)})`;
 
-if mode == "Live Real-Time" and live_on:
-    time.sleep(0.5)
-    st.rerun()
-elif mode == "Fast-Forward Sim" and st.session_state.s_run:
-    st.session_state.s_node = 1.0 if st.session_state.s_node + spd > 153.0 else st.session_state.s_node + spd
-    time.sleep(0.25)
-    st.rerun()
+  const mult3 = genIdx * 3;
+  document.getElementById('outCube').innerText = genIdx === 42 ? "42 -> 72 -> 351 -> 153" : cubeChain(mult3);
+  document.getElementById('outScript').innerText =
+    genIdx === 41 ? "Matt 1:16: ex hes egennethe (Mary = 14th)" :
+    genIdx === 42 ? "Matt 1:17 (3x14=42) -> John 21:11 (153)" :
+    "Matt 1:2-16a: active egennesen ('begat')";
+
+  ctx.clearRect(0, 0, W, H);
+
+  const outerRot = -Math.PI / 2 - (progress * Math.PI * 2);
+  const innerRot = -Math.PI / 2 + (progress * Math.PI * 2 * (42 / 17));
+  const govRot = progress * Math.PI * 2 * 3;
+
+  // Top Alignment Gate
+  ctx.beginPath();
+  ctx.moveTo(CX, 14); ctx.lineTo(CX - 14, 38); ctx.lineTo(CX + 14, 38); ctx.closePath();
+  ctx.fillStyle = '#ffd97d'; ctx.fill();
+
+  // 1. OUTER 42-TOOTH DRIVE GEAR
+  drawGear(CX, CY, 396, 42, 9, outerRot, '#c9a45c', 'rgba(16, 28, 51, 0.78)');
+
+  const cycleCols = ['#7dd3fc', '#c084fc', '#ffd97d'];
+  for (let c = 0; c < 3; c++) {
+    const aStart = outerRot + (c * 14 / 42) * Math.PI * 2;
+    const aEnd = outerRot + ((c + 1) * 14 / 42) * Math.PI * 2 - 0.03;
+    ctx.beginPath();
+    ctx.arc(CX, CY, 372, aStart, aEnd);
+    ctx.strokeStyle = cycleCols[c]; ctx.lineWidth = 5; ctx.stroke();
+  }
+
+  for (let g = 1; g <= 42; g++) {
+    const a = outerRot + ((g - 1) / 42) * Math.PI * 2;
+    const nx = CX + 345 * Math.cos(a);
+    const ny = CY + 345 * Math.sin(a);
+
+    ctx.beginPath();
+    ctx.moveTo(CX + 312 * Math.cos(a), CY + 312 * Math.sin(a));
+    ctx.lineTo(CX + 382 * Math.cos(a), CY + 382 * Math.sin(a));
+    ctx.strokeStyle = g === genIdx ? '#ffd97d' : 'rgba(201, 164, 92, 0.22)';
+    ctx.lineWidth = g === genIdx ? 3 : 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    let rad = g === genIdx ? 11.5 : (g === 41 ? 9.5 : (g % 14 === 0 ? 8 : 5));
+    let col = g === 41 ? '#ffdf73' : (g % 14 === 0 ? '#7dd3fc' : (g <= genIdx ? '#e6c27a' : '#2c3b57'));
+    ctx.arc(nx, ny, rad, 0, Math.PI * 2);
+    ctx.fillStyle = col; ctx.fill();
+
+    if (g === genIdx || g === 14 || g === 28 || g === 41 || g === 42) {
+      ctx.save();
+      ctx.translate(CX + 322 * Math.cos(a), CY + 322 * Math.sin(a));
+      ctx.rotate(a + Math.PI / 2);
+      ctx.fillStyle = g === 41 ? '#ffdf73' : '#f4e7c3';
+      ctx.font = 'bold 11px Georgia';
+      ctx.textAlign = 'center';
+      ctx.fillText(g === 41 ? 'MARY' : String(g), 0, 0);
+      ctx.restore();
+    }
+  }
+
+  // 2. COUNTER-ROTATING 17-TOOTH TRANSMISSION GEAR
+  drawGear(CX, CY, 292, 17, 8, innerRot, '#7dd3fc', 'rgba(10, 19, 36, 0.88)');
+
+  for (let r = 1; r <= 17; r++) {
+    const a = innerRot + ((r - 1) / 17) * Math.PI * 2;
+    const rx = CX + 265 * Math.cos(a);
+    const ry = CY + 265 * Math.sin(a);
+    ctx.beginPath();
+    ctx.arc(rx, ry, r === activeRow ? 9.5 : 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = r <= activeRow ? '#7dd3fc' : '#24324d';
+    ctx.fill();
+
+    ctx.fillStyle = r <= activeRow ? '#ffffff' : '#6e82a6';
+    ctx.font = 'bold 10px Georgia';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(r), rx, ry);
+  }
+
+  // 3. VESICA PISCIS HOUSING
+  const vpShift = 64 + Math.sin(progress * Math.PI * 2) * 10;
+  [-vpShift, vpShift].forEach(dx => {
+    ctx.beginPath();
+    ctx.arc(CX + dx, CY, 142, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 217, 125, 0.40)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // 4. CENTRAL 153-NODE TRIANGULAR NET
+  const apexY = CY - 185, baseY = CY + 155, triH = baseY - apexY;
+  const halfB = triH / Math.sqrt(3);
+  const rows = [];
+  for (let r = 0; r < 17; r++) {
+    const f = r / 16;
+    const y = apexY + f * triH;
+    const pts = [];
+    for (let c = 0; c <= r; c++) {
+      const x = r === 0 ? CX : CX - f * halfB + 2 * f * halfB * (c / r);
+      pts.push([x, y]);
+    }
+    rows.push(pts);
+  }
+
+  for (let r = 0; r < 16; r++) {
+    for (let c = 0; c <= r; c++) {
+      const [x0, y0] = rows[r][c];
+      const [xl, yl] = rows[r + 1][c];
+      const [xr, yr] = rows[r + 1][c + 1];
+      const rowStart = tri(r) + 1;
+      ctx.strokeStyle = rowStart <= nodesLit ? 'rgba(255, 217, 125, 0.45)' : 'rgba(110, 130, 166, 0.14)';
+      ctx.lineWidth = rowStart <= nodesLit ? 1.4 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(xl, yl);
+      ctx.moveTo(x0, y0); ctx.lineTo(xr, yr);
+      ctx.moveTo(xl, yl); ctx.lineTo(xr, yr);
+      ctx.stroke();
+    }
+  }
+
+  let cnt = 1;
+  for (let r = 0; r < 17; r++) {
+    for (let c = 0; c <= r; c++) {
+      const [x, y] = rows[r][c];
+      ctx.beginPath();
+      const isHead = cnt === nodesLit;
+      ctx.arc(x, y, isHead ? 7.5 : (cnt < nodesLit ? 4.3 : 2.7), 0, Math.PI * 2);
+      ctx.fillStyle = isHead ? '#7dd3fc' : (cnt < nodesLit ? '#fff2b2' : '#24324d');
+      ctx.fill();
+      cnt++;
+    }
+  }
+
+  ctx.fillStyle = '#ffd97d';
+  ctx.font = 'bold 14px Georgia';
+  ctx.textAlign = 'center';
+  ctx.fillText(`NET: ${nodesLit} / 153   |   GEN: ${genIdx} / 42`, CX, CY + 192);
+
+  // 5. LOWER DRIVETRAIN: THREE 14-GENERATION STROKE PISTONS + CUBIC GOVERNOR GEAR
+  drawPistonBank(150, 'STROKE I: ABRAHAM->DAVID', 1, cyc, localPhase, false);
+  drawPistonBank(320, 'STROKE II: DAVID->EXILE', 2, cyc, localPhase, false);
+  drawPistonBank(490, 'STROKE III: EXILE->CHRIST', 3, cyc, localPhase, genIdx >= 41);
+
+  // Coupled Cubic Governor Wheel on bottom right (meshed to main ring)
+  const gx = 735, gy = 935;
+  ctx.beginPath();
+  ctx.moveTo(CX + 260, CY + 295);
+  ctx.lineTo(gx, gy);
+  ctx.strokeStyle = '#8a6d3b'; ctx.lineWidth = 4; ctx.stroke();
+
+  drawGear(gx, gy, 74, 15, 7, govRot, '#ffd97d', '#0c1526');
+  ctx.fillStyle = '#b8a378';
+  ctx.font = 'bold 11px Georgia';
+  ctx.textAlign = 'center';
+  ctx.fillText('CUBIC GOVERNOR', gx, gy - 92);
+  ctx.fillStyle = '#ffd97d';
+  ctx.font = 'bold 15px Georgia';
+  ctx.fillText('42 -> 153', gx, gy - 4);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = '11px Georgia';
+  ctx.fillText('1^3+5^3+3^3', gx, gy + 15);
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
+"""
+
+components.html(HTML_ENGINE, height=960, scrolling=False)
