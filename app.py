@@ -4,14 +4,11 @@ import streamlit.components.v1 as components
 st.set_page_config(page_title="153 Biblical Pattern Engine", layout="wide")
 
 st.markdown(
-    "<style>.stApp{background:#060b14;color:#f4e7c3}"
-    "h1{color:#e6c27a!important;font-family:Georgia,serif;margin-bottom:0}"
-    ".block-container{padding-top:0.7rem;padding-bottom:0.7rem}</style>",
+    "<style>.stApp{background:#050811;color:#f3e6c8}"
+    "#MainMenu,footer,header{visibility:hidden}"
+    ".block-container{padding-top:0.5rem;padding-bottom:0.5rem;max-width:960px}</style>",
     unsafe_allow_html=True,
 )
-
-st.title("153 // THREE-STROKE BIBLICAL PATTERN ENGINE")
-st.caption("GRAB & CRANK ANY GEAR TO DRIVE THE 3x14 PISTONS, MARY VALVE (GEN 41), 153 NET & CUBIC GOVERNOR")
 
 HTML_ENGINE = """
 <!DOCTYPE html>
@@ -21,71 +18,115 @@ HTML_ENGINE = """
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
-    margin: 0; padding: 0; background: #060b14; color: #f4e7c3;
-    font-family: Georgia, serif; display: flex; flex-direction: column; align-items: center;
+    margin: 0; padding: 8px 6px 16px 6px; background: #050811; color: #f3e6c8;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
   }
-  .bar {
+  .header { text-align: center; margin-bottom: 10px; }
+  .title {
+    font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 700;
+    letter-spacing: 2px; color: #edd08c; text-transform: uppercase;
+  }
+  .subtitle {
+    font-size: 11px; letter-spacing: 1.4px; color: #8c9bb8;
+    text-transform: uppercase; margin-top: 3px;
+  }
+  .toolbar {
     display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-    width: 100%; max-width: 780px; margin: 6px 0 8px 0;
+    width: 100%; max-width: 780px; margin-bottom: 10px;
   }
   button {
-    background: #101c33; color: #f7d98c; border: 1px solid #8a6d3b;
-    border-radius: 7px; padding: 7px 11px; font-family: Georgia, serif;
-    font-size: 12px; cursor: pointer; touch-action: manipulation;
+    background: linear-gradient(180deg, #13203b 0%, #0b1324 100%);
+    color: #ebd094; border: 1px solid #6e562d; border-radius: 6px;
+    padding: 7px 12px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.4px;
+    cursor: pointer; touch-action: manipulation; transition: all 0.15s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
   }
-  button.active { background: #8a6d3b; color: #060b14; font-weight: bold; }
-  .grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    gap: 8px; width: 100%; max-width: 780px; margin-bottom: 8px;
+  button:hover { border-color: #d4af61; color: #fff4d4; }
+  button.active {
+    background: linear-gradient(180deg, #e0be72 0%, #a8833c 100%);
+    color: #070c17; border-color: #f7df9e;
   }
-  .box {
-    background: #0c1526; border: 1px solid #6e5730; border-radius: 8px;
-    padding: 8px 10px; text-align: center;
+  .telemetry {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 8px; width: 100%; max-width: 780px; margin-bottom: 10px;
   }
-  .k { font-size: 10px; color: #b8a378; text-transform: uppercase; letter-spacing: 1px; }
-  .v { font-size: 14px; color: #ffd97d; font-weight: bold; margin-top: 3px; }
-  .sub { font-size: 11px; color: #9eb0cf; margin-top: 2px; }
+  .panel {
+    background: linear-gradient(180deg, rgba(16,27,48,0.92) 0%, rgba(9,16,30,0.96) 100%);
+    border: 1px solid rgba(196, 158, 86, 0.38); border-radius: 8px;
+    padding: 9px 12px; text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255,235,180,0.08), 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .pk { font-size: 9.5px; color: #9aa8c4; text-transform: uppercase; letter-spacing: 1.2px; }
+  .pv {
+    font-family: Georgia, serif; font-size: 14.5px; color: #fae09e;
+    font-weight: 700; margin-top: 3px;
+  }
+  .ps { font-size: 11px; color: #7dd3fc; margin-top: 2px; opacity: 0.9; }
+  .stage {
+    width: 100%; max-width: 740px; border-radius: 14px;
+    background: radial-gradient(circle at 50% 42%, #0e1930 0%, #060b16 78%);
+    border: 1px solid rgba(196, 158, 86, 0.28);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.7), inset 0 0 40px rgba(0,0,0,0.5);
+    padding: 6px;
+  }
   canvas {
-    width: 100%; max-width: 720px; height: auto; aspect-ratio: 920 / 1060;
+    width: 100%; height: auto; aspect-ratio: 920 / 1060;
     touch-action: none; cursor: grab; display: block;
   }
   canvas:active { cursor: grabbing; }
 </style>
 </head>
 <body>
-  <div class="bar">
+  <div class="header">
+    <div class="title">153 // Three-Stroke Biblical Pattern Engine</div>
+    <div class="subtitle">Matthew 1:17 (3 &times; 14 = 42) &bull; Mary (14th Bridge) &bull; John 21:11 (T17 = 153)</div>
+  </div>
+
+  <div class="toolbar">
     <button id="bDrag" class="active" onclick="setMode('drag')">Manual Crank</button>
     <button id="bDrive" onclick="setMode('drive')">Run Engine</button>
-    <button onclick="jumpGen(14)">Stroke 1: David (14)</button>
-    <button onclick="jumpGen(28)">Stroke 2: Exile (28)</button>
-    <button onclick="jumpGen(41)">Valve: Mary (41)</button>
-    <button onclick="jumpGen(42)">42 -> 153 Lock</button>
+    <button onclick="smoothJump(14)">Stroke I: David (14)</button>
+    <button onclick="smoothJump(28)">Stroke II: Exile (28)</button>
+    <button onclick="smoothJump(41)">Valve: Mary (41)</button>
+    <button onclick="smoothJump(42)">42 &rarr; 153 Lock</button>
   </div>
 
-  <div class="grid">
-    <div class="box">
-      <div class="k">Intake Drive (Matt 1:17)</div>
-      <div class="v" id="outGen">41. MARY (14th Bridge)</div>
-      <div class="sub" id="outCycle">Stroke 3 of 3 | Step 14 of 14</div>
+  <div class="telemetry">
+    <div class="panel">
+      <div class="pk">Intake Drive (Matt 1:17)</div>
+      <div class="pv" id="outGen">41. MARY (14th Bridge)</div>
+      <div class="ps" id="outCycle">Stroke 3 of 3 &bull; Step 14 of 14</div>
     </div>
-    <div class="box">
-      <div class="k">Transmission (John 21:11)</div>
-      <div class="v" id="outNet">149 / 153 Nodes Woven</div>
-      <div class="sub" id="outRow">Row 17 (T17 = 153)</div>
+    <div class="panel">
+      <div class="pk">Transmission (John 21:11)</div>
+      <div class="pv" id="outNet">149 / 153 Nodes Woven</div>
+      <div class="ps" id="outRow">Row 17 &bull; T17 = 153</div>
     </div>
-    <div class="box">
-      <div class="k">Cubic Governor Output</div>
-      <div class="v" id="outCube">42 -> 72 -> 351 -> 153</div>
-      <div class="sub" id="outScript">ex hes egennethe (Fem. Sg.)</div>
+    <div class="panel">
+      <div class="pk">Cubic Governor Attractor</div>
+      <div class="pv" id="outCube">42 &rarr; 72 &rarr; 351 &rarr; 153</div>
+      <div class="ps" id="outScript">ex hes egennethe (Fem. Sg.)</div>
     </div>
   </div>
 
-  <canvas id="engine" width="920" height="1060"></canvas>
+  <div class="stage">
+    <canvas id="engine"></canvas>
+  </div>
 
 <script>
 const canvas = document.getElementById('engine');
 const ctx = canvas.getContext('2d');
 const W = 920, H = 1060, CX = 460, CY = 440;
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
 
 const NAMES_42 = [
   "1. Abraham", "2. Isaac", "3. Jacob", "4. Judah", "5. Perez", "6. Hezron", "7. Ram",
@@ -98,7 +139,9 @@ const NAMES_42 = [
 ];
 
 let mode = 'drag';
-let progress = 40.2 / 42.0;
+let progress = 40.5 / 42.0;
+let velocity = 0.0;
+let targetProgress = null;
 let dragging = false;
 let lastAng = null;
 
@@ -118,27 +161,31 @@ function cubeChain(n) {
 
 function setMode(m) {
   mode = m;
+  targetProgress = null;
+  if (m === 'drag') velocity = 0;
   document.getElementById('bDrag').className = m === 'drag' ? 'active' : '';
   document.getElementById('bDrive').className = m === 'drive' ? 'active' : '';
 }
 
-function jumpGen(g) {
+function smoothJump(g) {
   setMode('drag');
-  progress = (g - 0.15) / 42.0;
+  velocity = 0;
+  targetProgress = (g - 0.5) / 42.0;
+  if (targetProgress <= 0) targetProgress = 0.002;
 }
 
 function pointerAng(e) {
   const r = canvas.getBoundingClientRect();
   const cx = e.touches ? e.touches[0].clientX : e.clientX;
   const cy = e.touches ? e.touches[0].clientY : e.clientY;
-  const scaleY = H / r.height;
-  const scaleX = W / r.width;
-  const px = (cx - r.left) * scaleX;
-  const py = (cy - r.top) * scaleY;
+  const px = (cx - r.left) * (W / r.width);
+  const py = (cy - r.top) * (H / r.height);
   return Math.atan2(py - CY, px - CX);
 }
 
-canvas.addEventListener('mousedown', e => { setMode('drag'); dragging = true; lastAng = pointerAng(e); });
+canvas.addEventListener('mousedown', e => {
+  setMode('drag'); dragging = true; velocity = 0; lastAng = pointerAng(e);
+});
 window.addEventListener('mousemove', e => {
   if (!dragging) return;
   const a = pointerAng(e);
@@ -146,12 +193,16 @@ window.addEventListener('mousemove', e => {
   if (d > Math.PI) d -= Math.PI * 2;
   if (d < -Math.PI) d += Math.PI * 2;
   lastAng = a;
-  progress = (progress + d / (Math.PI * 2)) % 1.0;
+  const step = d / (Math.PI * 2);
+  velocity = step * 0.65;
+  progress = (progress + step) % 1.0;
   if (progress <= 0) progress += 1.0;
 });
 window.addEventListener('mouseup', () => { dragging = false; });
 
-canvas.addEventListener('touchstart', e => { setMode('drag'); dragging = true; lastAng = pointerAng(e); }, { passive: false });
+canvas.addEventListener('touchstart', e => {
+  setMode('drag'); dragging = true; velocity = 0; lastAng = pointerAng(e);
+}, { passive: false });
 window.addEventListener('touchmove', e => {
   if (!dragging) return;
   e.preventDefault();
@@ -160,19 +211,22 @@ window.addEventListener('touchmove', e => {
   if (d > Math.PI) d -= Math.PI * 2;
   if (d < -Math.PI) d += Math.PI * 2;
   lastAng = a;
-  progress = (progress + d / (Math.PI * 2)) % 1.0;
+  const step = d / (Math.PI * 2);
+  velocity = step * 0.65;
+  progress = (progress + step) % 1.0;
   if (progress <= 0) progress += 1.0;
 }, { passive: false });
 window.addEventListener('touchend', () => { dragging = false; });
 
-function drawGear(gx, gy, radius, teeth, toothDepth, rotAng, strokeCol, fillCol) {
+function drawMachinedGear(gx, gy, radius, innerHole, teeth, toothDepth, rotAng, rimCol, bodyDark, bodyLight) {
+  ctx.save();
   ctx.beginPath();
   const step = (Math.PI * 2) / teeth;
   for (let i = 0; i < teeth; i++) {
     const a0 = rotAng + i * step;
-    const a1 = a0 + step * 0.25;
-    const a2 = a0 + step * 0.50;
-    const a3 = a0 + step * 0.75;
+    const a1 = a0 + step * 0.22;
+    const a2 = a0 + step * 0.52;
+    const a3 = a0 + step * 0.74;
     const rIn = radius - toothDepth;
     const rOut = radius + toothDepth;
     if (i === 0) ctx.moveTo(gx + rIn * Math.cos(a0), gy + rIn * Math.sin(a0));
@@ -182,55 +236,108 @@ function drawGear(gx, gy, radius, teeth, toothDepth, rotAng, strokeCol, fillCol)
     ctx.lineTo(gx + rIn * Math.cos(a3), gy + rIn * Math.sin(a3));
   }
   ctx.closePath();
-  if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(); }
-  ctx.strokeStyle = strokeCol; ctx.lineWidth = 2; ctx.stroke();
+
+  if (innerHole > 0) {
+    ctx.moveTo(gx + innerHole, gy);
+    ctx.arc(gx, gy, innerHole, 0, Math.PI * 2, true);
+  }
+
+  const grad = ctx.createRadialGradient(gx - radius * 0.25, gy - radius * 0.25, radius * 0.1, gx, gy, radius + toothDepth);
+  grad.addColorStop(0, bodyLight);
+  grad.addColorStop(1, bodyDark);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.strokeStyle = rimCol;
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawPistonBank(bankX, title, strokeIdx, activeStroke, localPhase, isMaryValve) {
-  const topY = 860, botY = 1015, travel = 65;
+  const topY = 858, botY = 1012, travel = 64;
   const strokeNorm = activeStroke > strokeIdx ? 1.0 : (activeStroke < strokeIdx ? 0.0 : localPhase);
   const pistonY = botY - 22 - strokeNorm * travel;
 
-  // Cylinder housing
-  ctx.fillStyle = '#0b1424';
-  ctx.strokeStyle = activeStroke === strokeIdx ? '#ffd97d' : '#4d3e24';
-  ctx.lineWidth = activeStroke === strokeIdx ? 2.5 : 1.5;
-  ctx.beginPath();
-  ctx.roundRect(bankX - 42, topY, 84, botY - topY, 8);
-  ctx.fill(); ctx.stroke();
-
-  // Compression chamber glow
-  const fillH = strokeNorm * travel;
-  ctx.fillStyle = isMaryValve ? 'rgba(255, 223, 115, 0.32)' : 'rgba(125, 211, 252, 0.22)';
-  ctx.fillRect(bankX - 38, botY - 18 - fillH, 76, fillH);
-
-  // Connecting Rod up toward main flywheel
+  // Connecting Rod behind cylinder
+  ctx.save();
   ctx.beginPath();
   ctx.moveTo(bankX, pistonY);
-  ctx.lineTo(CX + (strokeIdx - 2) * 55, CY + 295);
-  ctx.strokeStyle = activeStroke === strokeIdx ? '#f7d98c' : '#4a5c7a';
-  ctx.lineWidth = 4;
+  ctx.lineTo(CX + (strokeIdx - 2) * 52, CY + 292);
+  ctx.strokeStyle = activeStroke === strokeIdx ? '#e6c27a' : '#2e3c57';
+  ctx.lineWidth = 5.5;
+  ctx.lineCap = 'round';
   ctx.stroke();
+  ctx.restore();
 
-  // Piston Head
-  ctx.fillStyle = isMaryValve ? '#ffdf73' : (activeStroke === strokeIdx ? '#7dd3fc' : '#8a6d3b');
-  ctx.fillRect(bankX - 36, pistonY - 10, 72, 16);
+  // Machined Cylinder Housing
+  const cylGrad = ctx.createLinearGradient(bankX - 42, topY, bankX + 42, topY);
+  cylGrad.addColorStop(0, '#091120');
+  cylGrad.addColorStop(0.5, '#13203b');
+  cylGrad.addColorStop(1, '#091120');
+
+  ctx.fillStyle = cylGrad;
+  ctx.strokeStyle = activeStroke === strokeIdx ? '#e8c67d' : '#3c4b69';
+  ctx.lineWidth = activeStroke === strokeIdx ? 2 : 1.3;
+  ctx.beginPath();
+  ctx.roundRect(bankX - 42, topY, 84, botY - topY, 7);
+  ctx.fill(); ctx.stroke();
+
+  // Compression Chamber Glow
+  const fillH = strokeNorm * travel;
+  const glowGrad = ctx.createLinearGradient(0, botY - 18 - fillH, 0, botY - 18);
+  if (isMaryValve) {
+    glowGrad.addColorStop(0, 'rgba(255, 223, 115, 0.55)');
+    glowGrad.addColorStop(1, 'rgba(255, 180, 60, 0.15)');
+  } else {
+    glowGrad.addColorStop(0, 'rgba(125, 211, 252, 0.42)');
+    glowGrad.addColorStop(1, 'rgba(56, 139, 210, 0.10)');
+  }
+  ctx.fillStyle = glowGrad;
+  ctx.fillRect(bankX - 38, botY - 18 - fillH, 76, fillH);
+
+  // Brass Piston Head
+  const headGrad = ctx.createLinearGradient(bankX - 36, pistonY - 9, bankX + 36, pistonY + 7);
+  headGrad.addColorStop(0, isMaryValve ? '#ffe999' : '#c9a45c');
+  headGrad.addColorStop(1, isMaryValve ? '#b88928' : '#6e5423');
+  ctx.fillStyle = headGrad;
+  ctx.fillRect(bankX - 36, pistonY - 9, 72, 15);
 
   // Labels
-  ctx.fillStyle = '#f4e7c3';
-  ctx.font = 'bold 11px Georgia';
+  ctx.fillStyle = activeStroke === strokeIdx ? '#fae09e' : '#9aa8c4';
+  ctx.font = 'bold 10.5px -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(title, bankX, topY - 10);
+
   const stepCount = activeStroke > strokeIdx ? 14 : (activeStroke < strokeIdx ? 0 : Math.ceil(localPhase * 14));
-  ctx.fillStyle = isMaryValve ? '#ffdf73' : '#9eb0cf';
-  ctx.font = '11px Georgia';
-  ctx.fillText(isMaryValve ? '13 + MARY = 14' : `${stepCount} / 14 Steps`, bankX, botY + 18);
+  ctx.fillStyle = isMaryValve ? '#ffdf73' : '#7dd3fc';
+  ctx.font = '600 10.5px -apple-system, sans-serif';
+  ctx.fillText(isMaryValve ? '13 + MARY = 14' : `${stepCount} / 14 STEPS`, bankX, botY + 17);
 }
 
 function render() {
   if (mode === 'drive') {
-    progress += 0.0014;
+    progress += 0.0012;
     if (progress > 1.0) progress -= 1.0;
+  } else if (targetProgress !== null) {
+    let diff = targetProgress - progress;
+    if (diff > 0.5) diff -= 1.0;
+    if (diff < -0.5) diff += 1.0;
+    if (Math.abs(diff) < 0.0008) {
+      progress = targetProgress;
+      targetProgress = null;
+    } else {
+      progress = (progress + diff * 0.14) % 1.0;
+      if (progress <= 0) progress += 1.0;
+    }
+  } else if (!dragging && Math.abs(velocity) > 0.00005) {
+    progress = (progress + velocity) % 1.0;
+    if (progress <= 0) progress += 1.0;
+    velocity *= 0.92;
+  } else if (!dragging) {
+    // Gentle magnetic detent settle onto nearest generation tooth
+    const nearest = (Math.round(progress * 42 - 0.5) + 0.5) / 42;
+    progress += (nearest - progress) * 0.08;
   }
 
   const genIdx = Math.max(1, Math.min(42, Math.ceil(progress * 42)));
@@ -244,9 +351,9 @@ function render() {
   const localPhase = ((progress * 42) % 14) / 14.0 || (stp === 14 ? 1.0 : 0.0);
 
   document.getElementById('outGen').innerText = NAMES_42[genIdx - 1];
-  document.getElementById('outCycle').innerText = `Stroke ${cyc} of 3 | Step ${stp} of 14`;
+  document.getElementById('outCycle').innerText = `Stroke ${cyc} of 3 \u2022 Step ${stp} of 14`;
   document.getElementById('outNet').innerText = `${nodesLit} / 153 Nodes Woven`;
-  document.getElementById('outRow').innerText = `Row ${activeRow} of 17 (T${activeRow} = ${tri(activeRow)})`;
+  document.getElementById('outRow').innerText = `Row ${activeRow} of 17 \u2022 T${activeRow} = ${tri(activeRow)}`;
 
   const mult3 = genIdx * 3;
   document.getElementById('outCube').innerText = genIdx === 42 ? "42 -> 72 -> 351 -> 153" : cubeChain(mult3);
@@ -257,25 +364,50 @@ function render() {
 
   ctx.clearRect(0, 0, W, H);
 
-  const outerRot = -Math.PI / 2 - (progress * Math.PI * 2);
+  const outerRot = -Math.PI / 2 - ((progress * 42 - 0.5) / 42) * Math.PI * 2;
   const innerRot = -Math.PI / 2 + (progress * Math.PI * 2 * (42 / 17));
   const govRot = progress * Math.PI * 2 * 3;
 
-  // Top Alignment Gate
+  // Outer Chassis Ring & Vernier Tick Bezel
   ctx.beginPath();
-  ctx.moveTo(CX, 14); ctx.lineTo(CX - 14, 38); ctx.lineTo(CX + 14, 38); ctx.closePath();
-  ctx.fillStyle = '#ffd97d'; ctx.fill();
+  ctx.arc(CX, CY, 422, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212, 175, 97, 0.25)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 
-  // 1. OUTER 42-TOOTH DRIVE GEAR
-  drawGear(CX, CY, 396, 42, 9, outerRot, '#c9a45c', 'rgba(16, 28, 51, 0.78)');
+  for (let i = 0; i < 153; i++) {
+    const a = -Math.PI / 2 + (i / 153) * Math.PI * 2;
+    const r0 = 414, r1 = i % 9 === 0 ? 424 : 419;
+    ctx.beginPath();
+    ctx.moveTo(CX + r0 * Math.cos(a), CY + r0 * Math.sin(a));
+    ctx.lineTo(CX + r1 * Math.cos(a), CY + r1 * Math.sin(a));
+    ctx.strokeStyle = (i + 1) <= nodesLit ? 'rgba(255, 224, 148, 0.7)' : 'rgba(110, 130, 166, 0.22)';
+    ctx.lineWidth = i % 9 === 0 ? 1.8 : 1;
+    ctx.stroke();
+  }
+
+  // Top Alignment Gate
+  ctx.save();
+  ctx.shadowColor = '#ffd97d';
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.moveTo(CX, 16); ctx.lineTo(CX - 12, 36); ctx.lineTo(CX + 12, 36); ctx.closePath();
+  ctx.fillStyle = '#fae09e';
+  ctx.fill();
+  ctx.restore();
+
+  // 1. OUTER 42-TOOTH MACHINED BRASS RING
+  drawMachinedGear(CX, CY, 392, 308, 42, 8, outerRot, '#d4af61', '#0b1426', '#1c2d4f');
 
   const cycleCols = ['#7dd3fc', '#c084fc', '#ffd97d'];
   for (let c = 0; c < 3; c++) {
-    const aStart = outerRot + (c * 14 / 42) * Math.PI * 2;
-    const aEnd = outerRot + ((c + 1) * 14 / 42) * Math.PI * 2 - 0.03;
+    const aStart = outerRot + (c * 14 / 42) * Math.PI * 2 + 0.015;
+    const aEnd = outerRot + ((c + 1) * 14 / 42) * Math.PI * 2 - 0.015;
     ctx.beginPath();
-    ctx.arc(CX, CY, 372, aStart, aEnd);
-    ctx.strokeStyle = cycleCols[c]; ctx.lineWidth = 5; ctx.stroke();
+    ctx.arc(CX, CY, 370, aStart, aEnd);
+    ctx.strokeStyle = cycleCols[c];
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
   }
 
   for (let g = 1; g <= 42; g++) {
@@ -285,23 +417,30 @@ function render() {
 
     ctx.beginPath();
     ctx.moveTo(CX + 312 * Math.cos(a), CY + 312 * Math.sin(a));
-    ctx.lineTo(CX + 382 * Math.cos(a), CY + 382 * Math.sin(a));
-    ctx.strokeStyle = g === genIdx ? '#ffd97d' : 'rgba(201, 164, 92, 0.22)';
-    ctx.lineWidth = g === genIdx ? 3 : 1;
+    ctx.lineTo(CX + 380 * Math.cos(a), CY + 380 * Math.sin(a));
+    ctx.strokeStyle = g === genIdx ? '#ffd97d' : 'rgba(212, 175, 97, 0.16)';
+    ctx.lineWidth = g === genIdx ? 2.5 : 1;
     ctx.stroke();
 
+    ctx.save();
+    if (g === genIdx || g === 41) {
+      ctx.shadowColor = g === 41 ? '#ffdf73' : '#7dd3fc';
+      ctx.shadowBlur = 12;
+    }
     ctx.beginPath();
-    let rad = g === genIdx ? 11.5 : (g === 41 ? 9.5 : (g % 14 === 0 ? 8 : 5));
+    let rad = g === genIdx ? 10.5 : (g === 41 ? 9 : (g % 14 === 0 ? 7.5 : 4.5));
     let col = g === 41 ? '#ffdf73' : (g % 14 === 0 ? '#7dd3fc' : (g <= genIdx ? '#e6c27a' : '#2c3b57'));
     ctx.arc(nx, ny, rad, 0, Math.PI * 2);
-    ctx.fillStyle = col; ctx.fill();
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.restore();
 
     if (g === genIdx || g === 14 || g === 28 || g === 41 || g === 42) {
       ctx.save();
       ctx.translate(CX + 322 * Math.cos(a), CY + 322 * Math.sin(a));
       ctx.rotate(a + Math.PI / 2);
-      ctx.fillStyle = g === 41 ? '#ffdf73' : '#f4e7c3';
-      ctx.font = 'bold 11px Georgia';
+      ctx.fillStyle = g === 41 ? '#ffdf73' : '#f3e6c8';
+      ctx.font = 'bold 10.5px Georgia';
       ctx.textAlign = 'center';
       ctx.fillText(g === 41 ? 'MARY' : String(g), 0, 0);
       ctx.restore();
@@ -309,35 +448,35 @@ function render() {
   }
 
   // 2. COUNTER-ROTATING 17-TOOTH TRANSMISSION GEAR
-  drawGear(CX, CY, 292, 17, 8, innerRot, '#7dd3fc', 'rgba(10, 19, 36, 0.88)');
+  drawMachinedGear(CX, CY, 290, 232, 17, 7.5, innerRot, '#7dd3fc', '#08101f', '#132645');
 
   for (let r = 1; r <= 17; r++) {
     const a = innerRot + ((r - 1) / 17) * Math.PI * 2;
-    const rx = CX + 265 * Math.cos(a);
-    const ry = CY + 265 * Math.sin(a);
+    const rx = CX + 262 * Math.cos(a);
+    const ry = CY + 262 * Math.sin(a);
     ctx.beginPath();
-    ctx.arc(rx, ry, r === activeRow ? 9.5 : 5.5, 0, Math.PI * 2);
-    ctx.fillStyle = r <= activeRow ? '#7dd3fc' : '#24324d';
+    ctx.arc(rx, ry, r === activeRow ? 9.5 : 6, 0, Math.PI * 2);
+    ctx.fillStyle = r <= activeRow ? '#38bdf8' : '#1b2840';
     ctx.fill();
 
-    ctx.fillStyle = r <= activeRow ? '#ffffff' : '#6e82a6';
-    ctx.font = 'bold 10px Georgia';
+    ctx.fillStyle = r <= activeRow ? '#050811' : '#7b8fb2';
+    ctx.font = 'bold 9.5px -apple-system, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(r), rx, ry);
   }
 
-  // 3. VESICA PISCIS HOUSING
-  const vpShift = 64 + Math.sin(progress * Math.PI * 2) * 10;
+  // 3. VESICA PISCIS LENS
+  const vpShift = 62 + Math.sin(progress * Math.PI * 2) * 8;
   [-vpShift, vpShift].forEach(dx => {
     ctx.beginPath();
-    ctx.arc(CX + dx, CY, 142, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 217, 125, 0.40)';
-    ctx.lineWidth = 2;
+    ctx.arc(CX + dx, CY, 140, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(250, 224, 158, 0.32)';
+    ctx.lineWidth = 1.6;
     ctx.stroke();
   });
 
   // 4. CENTRAL 153-NODE TRIANGULAR NET
-  const apexY = CY - 185, baseY = CY + 155, triH = baseY - apexY;
+  const apexY = CY - 180, baseY = CY + 150, triH = baseY - apexY;
   const halfB = triH / Math.sqrt(3);
   const rows = [];
   for (let r = 0; r < 17; r++) {
@@ -357,8 +496,8 @@ function render() {
       const [xl, yl] = rows[r + 1][c];
       const [xr, yr] = rows[r + 1][c + 1];
       const rowStart = tri(r) + 1;
-      ctx.strokeStyle = rowStart <= nodesLit ? 'rgba(255, 217, 125, 0.45)' : 'rgba(110, 130, 166, 0.14)';
-      ctx.lineWidth = rowStart <= nodesLit ? 1.4 : 0.8;
+      ctx.strokeStyle = rowStart <= nodesLit ? 'rgba(250, 224, 158, 0.42)' : 'rgba(110, 130, 166, 0.12)';
+      ctx.lineWidth = rowStart <= nodesLit ? 1.25 : 0.75;
       ctx.beginPath();
       ctx.moveTo(x0, y0); ctx.lineTo(xl, yl);
       ctx.moveTo(x0, y0); ctx.lineTo(xr, yr);
@@ -371,43 +510,56 @@ function render() {
   for (let r = 0; r < 17; r++) {
     for (let c = 0; c <= r; c++) {
       const [x, y] = rows[r][c];
-      ctx.beginPath();
       const isHead = cnt === nodesLit;
-      ctx.arc(x, y, isHead ? 7.5 : (cnt < nodesLit ? 4.3 : 2.7), 0, Math.PI * 2);
-      ctx.fillStyle = isHead ? '#7dd3fc' : (cnt < nodesLit ? '#fff2b2' : '#24324d');
+      ctx.save();
+      if (isHead) {
+        ctx.shadowColor = '#7dd3fc';
+        ctx.shadowBlur = 12;
+      }
+      ctx.beginPath();
+      ctx.arc(x, y, isHead ? 7 : (cnt < nodesLit ? 4 : 2.5), 0, Math.PI * 2);
+      ctx.fillStyle = isHead ? '#7dd3fc' : (cnt < nodesLit ? '#fae09e' : '#24324d');
       ctx.fill();
+      ctx.restore();
       cnt++;
     }
   }
 
-  ctx.fillStyle = '#ffd97d';
-  ctx.font = 'bold 14px Georgia';
+  ctx.fillStyle = '#edd08c';
+  ctx.font = 'bold 13px Georgia';
   ctx.textAlign = 'center';
-  ctx.fillText(`NET: ${nodesLit} / 153   |   GEN: ${genIdx} / 42`, CX, CY + 192);
+  ctx.fillText(`NET: ${nodesLit} / 153   \u2022   GEN: ${genIdx} / 42`, CX, CY + 188);
 
-  // 5. LOWER DRIVETRAIN: THREE 14-GENERATION STROKE PISTONS + CUBIC GOVERNOR GEAR
+  // 5. LOWER DRIVETRAIN: THREE PISTONS + CUBIC GOVERNOR
   drawPistonBank(150, 'STROKE I: ABRAHAM->DAVID', 1, cyc, localPhase, false);
   drawPistonBank(320, 'STROKE II: DAVID->EXILE', 2, cyc, localPhase, false);
   drawPistonBank(490, 'STROKE III: EXILE->CHRIST', 3, cyc, localPhase, genIdx >= 41);
 
-  // Coupled Cubic Governor Wheel on bottom right (meshed to main ring)
   const gx = 735, gy = 935;
   ctx.beginPath();
-  ctx.moveTo(CX + 260, CY + 295);
+  ctx.moveTo(CX + 255, CY + 292);
   ctx.lineTo(gx, gy);
-  ctx.strokeStyle = '#8a6d3b'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = '#6e562d';
+  ctx.lineWidth = 4.5;
+  ctx.stroke();
 
-  drawGear(gx, gy, 74, 15, 7, govRot, '#ffd97d', '#0c1526');
-  ctx.fillStyle = '#b8a378';
-  ctx.font = 'bold 11px Georgia';
+  drawMachinedGear(gx, gy, 72, 0, 15, 6.5, govRot, '#e8c67d', '#0b1426', '#1c2d4f');
+  ctx.beginPath();
+  ctx.arc(gx, gy, 54, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#9aa8c4';
+  ctx.font = 'bold 10.5px -apple-system, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('CUBIC GOVERNOR', gx, gy - 92);
-  ctx.fillStyle = '#ffd97d';
-  ctx.font = 'bold 15px Georgia';
-  ctx.fillText('42 -> 153', gx, gy - 4);
+  ctx.fillText('CUBIC GOVERNOR', gx, gy - 90);
+  ctx.fillStyle = '#fae09e';
+  ctx.font = 'bold 14.5px Georgia';
+  ctx.fillText('42 -> 153', gx, gy - 3);
   ctx.fillStyle = '#7dd3fc';
-  ctx.font = '11px Georgia';
-  ctx.fillText('1^3+5^3+3^3', gx, gy + 15);
+  ctx.font = '10.5px -apple-system, sans-serif';
+  ctx.fillText('1\u00B3 + 5\u00B3 + 3\u00B3', gx, gy + 15);
 
   requestAnimationFrame(render);
 }
