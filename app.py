@@ -32,13 +32,13 @@ st.markdown(
         margin-bottom: 10px;
     }
     .metric-title {
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         color: #b8a378;
         letter-spacing: 1px;
         text-transform: uppercase;
     }
     .metric-value {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
         font-weight: bold;
         color: #f7d98c;
         font-family: 'Georgia', serif;
@@ -48,29 +48,34 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("🕰️ THE 153 CELESTIAL CLOCK")
-st.caption("SEVENTEEN HOURS OF THE UNBROKEN NET • JOHN 21:11 • MATTHEW 1:17 (3 × 14 = 42)")
-
-# Controls
-col_ctrl1, col_ctrl2, col_ctrl3, col_ctrl4 = st.columns([1.2, 1.2, 1.2, 1.4])
-with col_ctrl1:
-    mode = st.radio("Clock Mode", ["Live Cosmic Time", "Manual Hour Scrub"], horizontal=True)
-with col_ctrl2:
-    if mode == "Manual Hour Scrub":
-        selected_step = st.slider("Select Hour Node (1 to 17)", 1, 17, 17)
-    else:
-        auto_tick = st.checkbox("Live Second Sweep", value=False)
-        selected_step = None
-with col_ctrl3:
-    show_net = st.checkbox("153-Node Triangle Net", value=True)
-    show_vesica = st.checkbox("Vesica Piscis Rings", value=True)
-with col_ctrl4:
-    show_lunar_42 = st.checkbox("42-Generation Lunar Ring", value=True)
-    highlight_mary = st.checkbox("Highlight 14th Bridge (Mary)", value=True)
+# Initialize Session State for Manual & Simulation Controls
+if "manual_node" not in st.session_state:
+    st.session_state.manual_node = 153
+if "sim_node" not in st.session_state:
+    st.session_state.sim_node = 1.0
+if "sim_running" not in st.session_state:
+    st.session_state.sim_running = True
 
 
 def triangular(n: int) -> int:
     return n * (n + 1) // 2
+
+
+def node_to_hour_and_pos(node_float: float):
+    """Map a continuous 1..153 node count onto the 17-hour triangular dial."""
+    node_clamped = max(1.0, min(153.0, node_float))
+    # Find which row (1..17) this node sits in
+    active_hour = 1
+    for h in range(1, 18):
+        if node_clamped <= triangular(h):
+            active_hour = h
+            break
+    prev_t = triangular(active_hour - 1)
+    curr_t = triangular(active_hour)
+    row_span = max(1, curr_t - prev_t)
+    frac_in_row = (node_clamped - prev_t) / row_span
+    continuous_hour = (active_hour - 1) + frac_in_row
+    return active_hour, continuous_hour
 
 
 def cube_digit_chain(n: int):
@@ -87,22 +92,97 @@ def cube_digit_chain(n: int):
     return chain
 
 
-# Determine current dial positions
-now = datetime.now()
-if mode == "Live Cosmic Time":
-    # Map 24h cycle proportionally onto the 17-hour celestial dial
-    day_fraction = (now.hour * 3600 + now.minute * 60 + now.second) / 86400.0
+st.title("🕰️ THE 153 CELESTIAL CLOCK")
+st.caption("SEVENTEEN HOURS OF THE UNBROKEN NET • JOHN 21:11 • MATTHEW 1:17 (3 × 14 = 42)")
+
+# Top Mode Selector
+mode = st.radio(
+    "Select Operating Mode:",
+    ["Manual Hand & Node Control", "Live Real-Time Clock", "Fast-Forward Cycle Simulation"],
+    horizontal=True,
+)
+
+# Mode-Specific Interactive Controls
+lit_nodes_exact = 153
+active_gen_42 = 42
+
+if mode == "Manual Hand & Node Control":
+    btn_c1, btn_c2, btn_c3, btn_c4, btn_c5 = st.columns(5)
+    with btn_c1:
+        if st.button("◀ Prev Node (-1)", use_container_width=True):
+            st.session_state.manual_node = 153 if st.session_state.manual_node <= 1 else st.session_state.manual_node - 1
+    with btn_c2:
+        if st.button("Next Node (+1) ▶", use_container_width=True):
+            st.session_state.manual_node = 1 if st.session_state.manual_node >= 153 else st.session_state.manual_node + 1
+    with btn_c3:
+        if st.button("Jump: Mary (Gen 41)", use_container_width=True):
+            # Proportional node for 41/42 of the cycle (~149)
+            st.session_state.manual_node = 149
+    with btn_c4:
+        if st.button("Jump: 153 Crown", use_container_width=True):
+            st.session_state.manual_node = 153
+    with btn_c5:
+        if st.button("Reset to Node 1", use_container_width=True):
+            st.session_state.manual_node = 1
+
+    slider_val = st.slider(
+        "Drag to Move Clock Hands Manually (Node 1 → 153):",
+        min_value=1,
+        max_value=153,
+        value=st.session_state.manual_node,
+        key="manual_slider",
+    )
+    st.session_state.manual_node = slider_val
+    lit_nodes_exact = slider_val
+    active_node, hour_pos = node_to_hour_and_pos(float(slider_val))
+    sub_pos = ((slider_val % 9) / 9.0) * 17.0
+    sec_pos = ((slider_val % 17) / 17.0) * 17.0
+    active_gen_42 = max(1, min(42, int(np.ceil((slider_val / 153.0) * 42.0))))
+
+elif mode == "Live Real-Time Clock":
+    live_c1, live_c2 = st.columns([1.2, 2.0])
+    with live_c1:
+        live_tick = st.toggle("Run Live Second Sweep", value=True)
+    with live_c2:
+        now = datetime.now()
+        st.info(f"Live System Time: **{now.strftime('%I:%M:%S %p')}** — Running live across the 17-Hour Celestial Dial")
+
+    day_fraction = (now.hour * 3600 + now.minute * 60 + now.second + now.microsecond / 1e6) / 86400.0
     hour_pos = day_fraction * 17.0
     sub_pos = ((now.minute * 60 + now.second) / 3600.0) * 17.0
-    sec_pos = (now.second / 60.0) * 17.0
-    active_node = int(np.floor(hour_pos)) + 1
-    if active_node > 17:
-        active_node = 17
-else:
-    active_node = selected_step
-    hour_pos = float(selected_step)
-    sub_pos = (selected_step / 17.0) * 17.0
-    sec_pos = 0.0
+    sec_pos = ((now.second + now.microsecond / 1e6) / 60.0) * 17.0
+    active_node = min(17, int(np.floor(hour_pos)) + 1)
+    lit_nodes_exact = max(1, min(153, int(np.ceil(day_fraction * 153.0))))
+    active_gen_42 = max(1, min(42, int(np.ceil(day_fraction * 42.0))))
+
+else:  # Fast-Forward Cycle Simulation
+    sim_c1, sim_c2, sim_c3 = st.columns([1.0, 1.4, 1.4])
+    with sim_c1:
+        if st.button("⏯ Play / Pause", use_container_width=True):
+            st.session_state.sim_running = not st.session_state.sim_running
+    with sim_c2:
+        sim_speed = st.select_slider("Sweep Speed (Nodes / Tick)", options=[0.5, 1.0, 2.0, 4.0, 8.0], value=1.5)
+    with sim_c3:
+        if st.button("↺ Restart Cycle from 1", use_container_width=True):
+            st.session_state.sim_node = 1.0
+
+    curr_sim = st.session_state.sim_node
+    lit_nodes_exact = int(np.floor(curr_sim))
+    active_node, hour_pos = node_to_hour_and_pos(curr_sim)
+    sub_pos = ((curr_sim % 9.0) / 9.0) * 17.0
+    sec_pos = ((curr_sim % 1.0)) * 17.0
+    active_gen_42 = max(1, min(42, int(np.ceil((curr_sim / 153.0) * 42.0))))
+
+# Layer Visibility Toggles
+opt1, opt2, opt3, opt4 = st.columns(4)
+with opt1:
+    show_net = st.checkbox("153-Node Triangle Net", value=True)
+with opt2:
+    show_vesica = st.checkbox("Vesica Piscis Rings", value=True)
+with opt3:
+    show_lunar_42 = st.checkbox("42-Generation Lunar Ring", value=True)
+with opt4:
+    highlight_mary = st.checkbox("Highlight 14th Bridge (Mary)", value=True)
 
 
 def build_clock_figure():
@@ -128,18 +208,19 @@ def build_clock_figure():
             )
         )
 
-    # Fine 153-tick outer graduation ring
+    # Fine 153-tick outer graduation ring (illuminated up to lit_nodes_exact)
     for i in range(153):
         ang = np.pi / 2 - (2 * np.pi * i / 153)
         r_in = 1.00
         r_out = 1.055 if i % 9 == 0 else 1.03
-        w = 1.8 if i % 9 == 0 else 0.8
+        w = 2.0 if i % 9 == 0 else 0.9
+        tick_color = "#ffe494" if (i + 1) <= lit_nodes_exact else "#524328"
         fig.add_trace(
             go.Scatter(
                 x=[r_in * np.cos(ang), r_out * np.cos(ang)],
                 y=[r_in * np.sin(ang), r_out * np.sin(ang)],
                 mode="lines",
-                line=dict(color="#c9a45c", width=w),
+                line=dict(color=tick_color, width=w),
                 hoverinfo="skip",
                 showlegend=False,
             )
@@ -149,7 +230,6 @@ def build_clock_figure():
     if show_lunar_42:
         gen_x, gen_y, gen_colors, gen_sizes, gen_hover = [], [], [], [], []
         for g in range(1, 43):
-            # Place Generation 42 (Christ) and 41 (Mary / 14th of Cycle III) near the top apex
             ang = np.pi / 2 - (2 * np.pi * (g % 42) / 42)
             r_gen = 0.66
             cycle_num = (g - 1) // 14 + 1
@@ -160,18 +240,22 @@ def build_clock_figure():
 
             if highlight_mary and g == 41:
                 gen_colors.append("#ffdf73")
-                gen_sizes.append(13)
+                gen_sizes.append(14 if active_gen_42 >= 41 else 11)
                 gen_hover.append(
-                    f"Gen {g}/42 (Cycle {cycle_num}, Day/Step {pos_in_cycle}/14): MARY — The 14th Generative Bridge (ex hēs)"
+                    f"Gen {g}/42 (Cycle {cycle_num}, Step {pos_in_cycle}/14): MARY — The 14th Generative Bridge (ex hēs)"
                 )
             elif g in (14, 28, 42):
                 gen_colors.append("#7dd3fc")
-                gen_sizes.append(10)
+                gen_sizes.append(11)
                 label = {14: "David (14)", 28: "Babylon Exile (28)", 42: "Christ / Full Moon (42)"}[g]
                 gen_hover.append(f"Gen {g}/42 (Cycle {cycle_num}, Step {pos_in_cycle}/14): {label}")
+            elif g <= active_gen_42:
+                gen_colors.append("#d9b873")
+                gen_sizes.append(7.5)
+                gen_hover.append(f"Gen {g}/42 • Cycle {cycle_num} • Lunar Step {pos_in_cycle}/14 [ACTIVE]")
             else:
-                gen_colors.append("#6b7fa3")
-                gen_sizes.append(6)
+                gen_colors.append("#364563")
+                gen_sizes.append(5.5)
                 gen_hover.append(f"Gen {g}/42 • Cycle {cycle_num} • Lunar Step {pos_in_cycle}/14")
 
         fig.add_trace(
@@ -182,7 +266,6 @@ def build_clock_figure():
                 marker=dict(color=gen_colors, size=gen_sizes, line=dict(color="#070d19", width=1)),
                 text=gen_hover,
                 hoverinfo="text",
-                name="42 Generations",
                 showlegend=False,
             )
         )
@@ -225,16 +308,24 @@ def build_clock_figure():
                 all_x.append(x)
                 all_y.append(y)
 
-                is_lit = (r_idx + 1) <= active_node
-                node_colors.append("#fff2b2" if is_lit else "#2e3d59")
-                node_sizes.append(6.5 if is_lit else 4.0)
+                is_current_head = counter == lit_nodes_exact
+                is_lit = counter <= lit_nodes_exact
+                if is_current_head:
+                    node_colors.append("#7dd3fc")
+                    node_sizes.append(10.5)
+                elif is_lit:
+                    node_colors.append("#fff2b2")
+                    node_sizes.append(6.5)
+                else:
+                    node_colors.append("#2a3852")
+                    node_sizes.append(4.0)
+
                 node_hover.append(
                     f"Node #{counter} / 153 • Row {r_idx + 1} (T_{r_idx + 1} = {triangular(r_idx + 1)})"
                 )
                 counter += 1
             rows.append(row_pts)
 
-        # Connect lattice edges
         edge_x, edge_y = [], []
         for r_idx in range(16):
             for c_idx in range(r_idx + 1):
@@ -249,7 +340,7 @@ def build_clock_figure():
                 x=edge_x,
                 y=edge_y,
                 mode="lines",
-                line=dict(color="rgba(230, 194, 122, 0.32)", width=1.0),
+                line=dict(color="rgba(230, 194, 122, 0.30)", width=1.0),
                 hoverinfo="skip",
                 showlegend=False,
             )
@@ -268,12 +359,10 @@ def build_clock_figure():
 
     # 5. The 17 Hour Markers (T_1 = 1 to T_17 = 153 at 12 o'clock Apex)
     for h in range(1, 18):
-        # Place 17 directly at 12 o'clock (pi/2), and 1..16 clockwise around the dial
         step_index = 0 if h == 17 else h
         ang = np.pi / 2 - (2 * np.pi * step_index / 17)
         r_num = 0.88
 
-        # Radial spoke dividers
         ang_div = ang + np.pi / 17
         fig.add_trace(
             go.Scatter(
@@ -290,18 +379,18 @@ def build_clock_figure():
         is_selected = h == active_node
         t_val = triangular(h)
 
-        if is_apex:
+        if is_apex or is_selected:
             fig.add_trace(
                 go.Scatter(
                     x=[r_num * np.cos(ang)],
                     y=[r_num * np.sin(ang)],
                     mode="markers",
                     marker=dict(
-                        size=46,
+                        size=44 if is_apex else 38,
                         color="#1b2944",
-                        line=dict(color="#ffd97d", width=2.8),
+                        line=dict(color="#ffd97d" if is_apex else "#7dd3fc", width=2.5),
                     ),
-                    hovertext=f"Hour 17 (Apex): T_17 = 153 — The Unbroken Net (John 21:11)",
+                    hovertext=f"Hour {h}: T_{h} = {t_val}",
                     hoverinfo="text",
                     showlegend=False,
                 )
@@ -331,7 +420,7 @@ def build_clock_figure():
 
     # 6. Ornate Celestial Clock Hands
     def draw_hand(pos_17, length, width, color):
-        step_idx = 0.0 if pos_17 == 17 else pos_17
+        step_idx = pos_17 % 17.0
         ang = np.pi / 2 - (2 * np.pi * step_idx / 17.0)
         fig.add_trace(
             go.Scatter(
@@ -344,12 +433,11 @@ def build_clock_figure():
             )
         )
 
-    draw_hand(hour_pos, 0.48, 4.5, "#f7d98c")
-    draw_hand(sub_pos, 0.68, 2.5, "#ffe9a8")
-    if mode == "Live Cosmic Time":
-        draw_hand(sec_pos, 0.73, 1.2, "#7dd3fc")
+    draw_hand(hour_pos, 0.48, 4.8, "#f7d98c")   # Primary Triangular Hour Hand
+    draw_hand(sub_pos, 0.68, 2.6, "#ffe9a8")    # Secondary Cycle Hand
+    draw_hand(sec_pos, 0.73, 1.4, "#7dd3fc")    # Fine Sweep Hand
 
-    # Center Pivot Gear Jewel
+    # Center Pivot Jewel
     fig.add_trace(
         go.Scatter(
             x=[0],
@@ -367,50 +455,4 @@ def build_clock_figure():
         plot_bgcolor="#070d19",
         height=760,
         margin=dict(l=10, r=10, t=10, b=10),
-        xaxis=dict(range=[-1.15, 1.15], visible=False, scaleanchor="y", scaleratio=1),
-        yaxis=dict(range=[-1.15, 1.15], visible=False),
-    )
-    return fig
-
-
-left_col, right_col = st.columns([1.65, 1.0])
-
-with left_col:
-    st.plotly_chart(build_clock_figure(), use_container_width=True, config={"displayModeBar": False})
-
-with right_col:
-    t_curr = triangular(active_node)
-    st.markdown(
-        f"""
-        <div class="metric-card">
-            <div class="metric-title">Active Celestial Hour</div>
-            <div class="metric-value">Hour {active_node} of 17 &nbsp;•&nbsp; T<sub>{active_node}</sub> = {t_curr}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    st.subheader("1. The 17th Triangular Net (1:17 → 153)")
-    st.write(
-        f"Summing every step from **1** through **{active_node}** fills **{t_curr}** of the **153** nodes "
-        f"(`1 + 2 + ... + 17 = 153`). At Hour 17, the net closes completely at the top crown."
-    )
-
-    st.subheader("2. Mary as the 14th Bridge (Matthew 1:17)")
-    st.write(
-        "The inner 42-node ring maps **three 14-day lunar half-cycles** (`3 × 14 = 42`). "
-        "Because Cycle III lists only 13 men from Shealtiel to Jesus and breaks the active *egennēsen* ('begat') "
-        "verb at Joseph into the feminine singular passive *ex hēs egennēthē* ('of whom was born'), "
-        "**Mary stands at Node 41 (Step 14 of Cycle III)** bridging the exile into Messiah."
-    )
-
-    st.subheader("3. Cubic Attractor Basin (42 → 153)")
-    test_num = st.number_input("Test any multiple of 3 (default 42):", min_value=3, max_value=9999, value=42, step=3)
-    chain = cube_digit_chain(int(test_num))
-    chain_str = " → ".join(str(x) for x in chain)
-    st.code(f"Cube-Digit Orbit: {chain_str}", language="text")
-    st.caption("4³ + 2³ = 72  →  7³ + 2³ = 351  →  3³ + 5³ + 1³ = 153 (Permanent Fixed Point)")
-
-if mode == "Live Cosmic Time" and auto_tick:
-    time.sleep(1)
-    st.rerun()
+        xaxis=dict(range=[-1.15, 1.15], visible=False, scale
